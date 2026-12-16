@@ -44,11 +44,50 @@ const systemPermissions = [
     name: 'Просмотр пользователей',
     description: 'Просмотр списка и карточек пользователей организации',
   },
+  {
+    code: 'members.read',
+    name: 'Просмотр участников',
+    description: 'Просмотр списка и карточек участников организации',
+  },
+  {
+    code: 'members.invite',
+    name: 'Приглашение участников',
+    description: 'Добавление зарегистрированных пользователей в организацию',
+  },
+  {
+    code: 'members.role.update',
+    name: 'Изменение ролей участников',
+    description: 'Изменение ролей участников организации',
+  },
+  {
+    code: 'members.status.update',
+    name: 'Изменение статусов участников',
+    description: 'Изменение статусов членства в организации',
+  },
+  {
+    code: 'members.remove',
+    name: 'Удаление участников',
+    description: 'Отзыв членства пользователя в организации',
+  },
 ];
 
 const rolePermissions: Record<string, string[]> = {
-  OWNER: ['users.read'],
-  ADMIN: ['users.read'],
+  OWNER: [
+    'users.read',
+    'members.read',
+    'members.invite',
+    'members.role.update',
+    'members.status.update',
+    'members.remove',
+  ],
+  ADMIN: [
+    'users.read',
+    'members.read',
+    'members.invite',
+    'members.role.update',
+    'members.status.update',
+    'members.remove',
+  ],
   MANAGER: [],
   USER: [],
 };
