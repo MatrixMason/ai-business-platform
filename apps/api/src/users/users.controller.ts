@@ -12,16 +12,20 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { FindUsersQueryDto } from './dto/find-users-query.dto.js';
 import { UsersService } from './users.service.js';
 
+import { PermissionsGuard } from '../permissions/guards/permissions.guard.js';
+import { RequirePermissions } from '../permissions/decorators/require-permissions.decorator.js';
+
 interface AuthenticatedRequest {
   user: JwtPayload;
 }
 
 @Controller('users')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @RequirePermissions('users.read')
   findAll(
     @Query() query: FindUsersQueryDto,
     @Req() request: AuthenticatedRequest,
@@ -30,6 +34,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @RequirePermissions('users.read')
   findOne(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Req() request: AuthenticatedRequest,
