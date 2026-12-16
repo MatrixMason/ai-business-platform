@@ -25,13 +25,25 @@ enum MembershipStatus {
   REMOVED
 }
 
+enum IntegrationProvider {
+  AMOCRM
+}
+
+enum IntegrationStatus {
+  PENDING
+  ACTIVE
+  ERROR
+  DISCONNECTED
+}
+
 model Organization {
   id     String             @id @default(uuid()) @db.Uuid
   name   String             @db.VarChar(150)
   slug   String             @unique @db.VarChar(100)
   status OrganizationStatus @default(ACTIVE)
 
-  members OrganizationMember[]
+  members      OrganizationMember[]
+  integrations Integration[]
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -117,4 +129,33 @@ model RolePermission {
 
   @@id([roleId, permissionId])
   @@map("role_permissions")
+}
+
+model Integration {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @db.Uuid
+  provider       IntegrationProvider
+  status         IntegrationStatus   @default(PENDING)
+
+  // Информация об аккаунте внешней CRM
+  accountDomain     String? @db.VarChar(255)
+  externalAccountId String? @db.VarChar(100)
+
+  // Только зашифрованные значения
+  accessTokenEncrypted  String?   @db.Text
+  refreshTokenEncrypted String?   @db.Text
+  tokenExpiresAt        DateTime? @db.Timestamptz(3)
+
+  connectedAt  DateTime? @db.Timestamptz(3)
+  lastSyncedAt DateTime? @db.Timestamptz(3)
+  lastError    String?   @db.Text
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, provider])
+  @@index([status])
+  @@map("integrations")
 }

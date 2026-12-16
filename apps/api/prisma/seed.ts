@@ -69,7 +69,17 @@ const systemPermissions = [
     name: 'Удаление участников',
     description: 'Отзыв членства пользователя в организации',
   },
-];
+  {
+  code: 'integrations.read',
+  name: 'Показать интеграции',
+  description: 'Показать интеграции организации',
+  },
+  {
+  code: 'integrations.manage',
+  name: 'Управление интеграциями',
+  description: 'Подключение и отключение интеграций',
+  },
+  ];
 
 const rolePermissions: Record<string, string[]> = {
   OWNER: [
@@ -79,6 +89,8 @@ const rolePermissions: Record<string, string[]> = {
     'members.role.update',
     'members.status.update',
     'members.remove',
+    'integrations.read',
+    'integrations.manage',
   ],
   ADMIN: [
     'users.read',
@@ -87,6 +99,8 @@ const rolePermissions: Record<string, string[]> = {
     'members.role.update',
     'members.status.update',
     'members.remove',
+    'integrations.read',
+    'integrations.manage',
   ],
   MANAGER: [],
   USER: [],
