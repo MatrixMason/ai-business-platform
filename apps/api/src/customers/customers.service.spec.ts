@@ -1,10 +1,15 @@
-import { NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 
+import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCustomerDto } from './dto/create-customer.dto.js';
 import { FindCustomersQueryDto } from './dto/find-customers-query.dto.js';
 import { UpdateCustomerDto } from './dto/update-customer.dto.js';
 import { CustomersService } from './customers.service.js';
+
 
 describe('CustomersService', () => {
   const prisma = {
@@ -188,5 +193,35 @@ describe('CustomersService', () => {
     await expect(
       service.remove('foreign-customer-id', 'organization-id'),
     ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('returns conflict when deleting a customer with related records', async () => {
+    const prismaError = new Prisma.PrismaClientKnownRequestError(
+      'Foreign key constraint failed',
+      {
+        code: 'P2003',
+        clientVersion: '7.10.1',
+        meta: {
+          modelName: 'Customer',
+          field_name: 'customerId',
+        },
+      },
+    );
+
+    prisma.customer.deleteMany.mockRejectedValue(prismaError);
+
+    await expect(
+      service.remove('customer-id', 'organization-id'),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('rethrows unexpected errors when deleting a customer', async () => {
+    const error = new Error('Database connection failed');
+
+    prisma.customer.deleteMany.mockRejectedValue(error);
+
+    await expect(
+      service.remove('customer-id', 'organization-id'),
+    ).rejects.toThrow('Database connection failed');
   });
 });

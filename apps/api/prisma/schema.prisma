@@ -36,6 +36,23 @@ enum IntegrationStatus {
   DISCONNECTED
 }
 
+enum LeadStatus {
+  NEW
+  IN_PROGRESS
+  QUALIFIED
+  WON
+  LOST
+}
+
+enum LeadSource {
+  WEBSITE
+  TELEGRAM
+  MAX
+  PHONE
+  MANUAL
+  OTHER
+}
+
 model Organization {
   id     String             @id @default(uuid()) @db.Uuid
   name   String             @db.VarChar(150)
@@ -45,6 +62,7 @@ model Organization {
   members      OrganizationMember[]
   integrations Integration[]
   customers    Customer[]
+  leads        Lead[]
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -79,14 +97,16 @@ model OrganizationMember {
   status         MembershipStatus @default(INVITED)
   joinedAt       DateTime?        @db.Timestamptz(3)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role         Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role          Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  assignedLeads Lead[]       @relation("LeadResponsibleMember")
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   @@unique([organizationId, userId])
+  @@unique([organizationId, id])
   @@index([userId])
   @@index([roleId])
   @@map("organization_members")
@@ -171,11 +191,40 @@ model Customer {
   companyName String? @db.VarChar(200)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads        Lead[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@index([organizationId])
+  @@index([organizationId, createdAt])
+  @@map("customers")
+}
+
+model Lead {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+
+  customerId          String? @db.Uuid
+  responsibleMemberId String? @db.Uuid
+
+  title       String     @db.VarChar(200)
+  description String?    @db.Text
+  status      LeadStatus @default(NEW)
+  source      LeadSource @default(MANUAL)
+  value       Decimal?   @db.Decimal(12, 2)
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customer     Customer?           @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict)
+  responsible  OrganizationMember? @relation("LeadResponsibleMember", fields: [organizationId, responsibleMemberId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([organizationId])
-  @@index([organizationId, createdAt])
-  @@map("customers")
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, customerId])
+  @@index([organizationId, responsibleMemberId])
+  @@map("leads")
 }

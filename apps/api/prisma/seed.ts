@@ -101,6 +101,26 @@ const systemPermissions = [
     name: 'Удаление клиентов',
     description: 'Удаление клиентов организации',
   },
+  {
+    code: 'leads.read',
+    name: 'Просмотр лидов',
+    description: 'Просмотр списка и карточек лидов организации',
+  },
+  {
+    code: 'leads.create',
+    name: 'Создание лидов',
+    description: 'Создание лидов в организации',
+  },
+  {
+    code: 'leads.update',
+    name: 'Изменение лидов',
+    description: 'Изменение данных и статусов лидов организации',
+  },
+  {
+    code: 'leads.delete',
+    name: 'Удаление лидов',
+    description: 'Удаление лидов организации',
+  },
   ];
 
 const rolePermissions: Record<string, string[]> = {
@@ -117,6 +137,10 @@ const rolePermissions: Record<string, string[]> = {
     'customers.create',
     'customers.update',
     'customers.delete',
+    'leads.read',
+    'leads.create',
+    'leads.update',
+    'leads.delete',
   ],
   ADMIN: [
     'users.read',
@@ -131,10 +155,17 @@ const rolePermissions: Record<string, string[]> = {
     'customers.create',
     'customers.update',
     'customers.delete',
+    'leads.read',
+    'leads.create',
+    'leads.update',
+    'leads.delete',
   ],
   MANAGER: [
     'customers.read',
     'customers.update',
+    'leads.read',
+    'leads.create',
+    'leads.update',
   ],
   USER: [],
 };
@@ -216,32 +247,6 @@ async function main() {
     }
   }
 
-/*  const customerRolePermissions = await prisma.rolePermission.findMany({
-  where: {
-    permission: {
-      code: {
-        startsWith: 'customers.',
-      },
-    },
-  },
-  select: {
-    role: {
-      select: {
-        code: true,
-      },
-    },
-    permission: {
-      select: {
-        code: true,
-      },
-    },
-  },
-});
-
-console.log(
-  'Customers RBAC assignments:',
-  JSON.stringify(customerRolePermissions, null, 2),
-); */
   console.log('System roles and permissions seeded successfully');
 }
 
