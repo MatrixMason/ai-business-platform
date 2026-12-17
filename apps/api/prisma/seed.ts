@@ -13,7 +13,9 @@ const adapter = new PrismaPg({
   connectionString,
 });
 
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }),
+});
 
 const systemRoles = [
   {
@@ -79,6 +81,26 @@ const systemPermissions = [
   name: 'Управление интеграциями',
   description: 'Подключение и отключение интеграций',
   },
+  {
+    code: 'customers.read',
+    name: 'Просмотр клиентов',
+    description: 'Просмотр списка и карточек клиентов организации',
+  },
+  {
+    code: 'customers.create',
+    name: 'Создание клиентов',
+    description: 'Создание клиентов в организации',
+  },
+  {
+    code: 'customers.update',
+    name: 'Изменение клиентов',
+    description: 'Изменение данных клиентов организации',
+  },
+  {
+    code: 'customers.delete',
+    name: 'Удаление клиентов',
+    description: 'Удаление клиентов организации',
+  },
   ];
 
 const rolePermissions: Record<string, string[]> = {
@@ -91,6 +113,10 @@ const rolePermissions: Record<string, string[]> = {
     'members.remove',
     'integrations.read',
     'integrations.manage',
+    'customers.read',
+    'customers.create',
+    'customers.update',
+    'customers.delete',
   ],
   ADMIN: [
     'users.read',
@@ -101,8 +127,15 @@ const rolePermissions: Record<string, string[]> = {
     'members.remove',
     'integrations.read',
     'integrations.manage',
+    'customers.read',
+    'customers.create',
+    'customers.update',
+    'customers.delete',
   ],
-  MANAGER: [],
+  MANAGER: [
+    'customers.read',
+    'customers.update',
+  ],
   USER: [],
 };
 
@@ -183,7 +216,32 @@ async function main() {
     }
   }
 
+/*  const customerRolePermissions = await prisma.rolePermission.findMany({
+  where: {
+    permission: {
+      code: {
+        startsWith: 'customers.',
+      },
+    },
+  },
+  select: {
+    role: {
+      select: {
+        code: true,
+      },
+    },
+    permission: {
+      select: {
+        code: true,
+      },
+    },
+  },
+});
 
+console.log(
+  'Customers RBAC assignments:',
+  JSON.stringify(customerRolePermissions, null, 2),
+); */
   console.log('System roles and permissions seeded successfully');
 }
 
